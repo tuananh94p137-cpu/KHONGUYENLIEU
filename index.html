@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kho">
+<meta name="theme-color" content="#0F2747">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>Kho (offline)</title>
+<style>
+:root{--navy:#0F2747;--blue:#2563EB;--bg:#F4F6FA;--bd:#DDE5F0;--tx:#14233B;--mu:#5B6B82}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}body.lock #app{display:none}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px}
+header h1{margin:0 0 8px;font-size:18px}
+input,select,textarea{font:16px inherit;font-family:inherit;border:1px solid #B8CBE2;border-radius:10px;padding:11px 12px;width:100%;background:#fff;color:var(--tx);min-height:46px}
+#main{flex:1;overflow:auto;padding:12px 12px 20px;-webkit-overflow-scrolling:touch}
+nav{display:flex;background:#fff;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;border:0;background:none;padding:12px 0;font:600 13px inherit;font-family:inherit;color:var(--mu);min-height:50px}
+.tab.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:0 16px;min-height:46px;background:var(--blue);color:#fff;font:600 15px inherit;font-family:inherit}
+.btn.g{background:#fff;color:var(--tx);border:1px solid #B8CBE2}.btn.r{background:#fff;color:#B91C1C;border:1px solid #F1B5B5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.chip{flex:none;border:1px solid #B8CBE2;background:#fff;border-radius:999px;padding:0 14px;min-height:40px;font:600 14px inherit;font-family:inherit;color:var(--tx)}
+.chip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:12px;text-align:left;width:100%;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px;color:var(--tx);font:inherit}
+.th{width:84px;height:84px;flex:none;border-radius:10px;background:#E8EEF7;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:12px;text-align:center}
+.th img,.card img{width:100%;height:100%;object-fit:cover;display:block}
+.rb{display:flex;flex-direction:column;gap:3px;min-width:0}.rb b{font-size:17px}.rb span{color:var(--mu);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags i{font-style:normal;font-weight:600;font-size:13px;border-radius:6px;padding:2px 8px;background:#E6EEFD;color:#1D4ED8}
+.tags i.am{background:#FEF3C7;color:#92400E}.tags i.gr{background:#E7F6EC;color:#166534}.tags i.gy{background:#EEF2F7;color:#475569}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden;padding:0 0 10px;text-align:left;color:var(--tx);font:inherit;display:flex;flex-direction:column;gap:2px}
+.card .th{width:100%;height:120px;border-radius:0}.card b,.card span{padding:0 10px}.card b{margin-top:6px}.card span{color:var(--mu);font-size:13px}
+.muted{color:var(--mu);font-size:14px}.card2{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.card2 .btn{align-self:flex-start}.opt{display:flex;gap:8px;align-items:flex-start;font-size:15px}.opt input{width:auto;min-height:0;margin-top:3px}.btn[disabled]{opacity:.45}.warn{background:#FEF3C7;border:1px solid #F5D37A;border-radius:10px;padding:10px 12px;font-size:14px;color:#78350F}#dirtyBadge{color:#D97706}.pad{padding:14px}
+#sheet,#viewer{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}#sheet[hidden],#viewer[hidden]{display:none}
+#viewer{background:#000;z-index:9;display:flex;flex-direction:column;overflow:hidden}
+.vtop{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:14px;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px 14px;background:#0B1220}
+.vtop button{background:none;border:0;color:#fff;font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 12px}
+.vz{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.vz img{margin:auto;flex:none;object-fit:contain;display:block}
+.vbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#0B1220}
+.vbar button{border:1px solid #3A4A66;background:#16233A;color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;font:600 14px inherit;font-family:inherit}.vbar button.r{color:#FCA5A5}
+.bar{position:sticky;top:0;background:var(--navy);padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;z-index:2}
+.bar button{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;min-height:44px;padding:0 10px}
+.hero{position:relative;height:300px;background:#E8EEF7;color:var(--mu)}.hero .none{height:100%;display:flex;align-items:center;justify-content:center}
+.strip{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.strip>div{flex:none;width:100%;height:100%;scroll-snap-align:center}.strip img{width:100%;height:100%;object-fit:contain;display:block}
+.cnt{position:absolute;right:10px;bottom:10px;background:rgba(15,39,71,.82);color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600}
+h2{margin:0;font-size:24px}h3{margin:18px 0 8px}
+.stat{display:flex;gap:28px;margin:10px 0}.stat div{font-size:12px;color:var(--mu);text-transform:uppercase;font-weight:600}.stat b{display:block;font-size:24px;color:var(--tx);text-transform:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.loc{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}
+.loc span:first-child{font-weight:600;font-size:15px}.loc button{border:1px solid #B8CBE2;background:#fff;border-radius:8px;min-height:40px;padding:0 10px;font:600 13px inherit;font-family:inherit;color:var(--tx);margin-left:4px}
+.form{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.form label{font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase}.f4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ctl{display:flex;gap:8px;align-items:center;margin-bottom:10px}.ctl select{flex:1}.ctl .btn{padding:0 14px}
+.gw{overflow-x:auto;padding-bottom:6px}.rack{display:grid;grid-template-columns:34px repeat(7,minmax(88px,1fr));gap:5px;min-width:660px}
+.lv{font-size:12px;font-weight:700;color:var(--mu);display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.cell{min-height:74px;border:1px solid #DCE4EF;border-radius:8px;background:#F1F5FA;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px 6px;padding:4px;font-size:var(--fs,12px);text-align:center}
+.cell.f{background:#DBEAFE;border-color:#93B8F2;color:#1E3A8A}.cell.s{background:#FDE68A;border:2px solid #D97706;color:#78350F}
+.cell b{word-break:anywhere;cursor:pointer}.cell em{font-style:normal;color:#8A9AB0;font-size:12px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:90%;font-size:14px}#toast[hidden]{display:none}
+</style></head>
+<body>
+<header id="app"><h1>Quản lý kho <small style="font-weight:400;opacity:.7;font-size:12px">· dữ liệu trên điện thoại</small></h1><div id="searchbar"><input id="q" type="search" placeholder="Gõ mã hoặc tên hàng…" enterkeyhint="search" autocomplete="off" autocapitalize="off"></div></header>
+<div id="main"></div>
+<nav id="tabs"><button class="tab on" data-tab="search">Tìm kiếm</button><button class="tab" data-tab="lib">Thư viện</button><button class="tab" data-tab="map">Sơ đồ kệ</button><button class="tab" data-tab="sync">Đồng bộ <span id="dirtyBadge"></span></button></nav>
+<div id="sheet" hidden></div><div id="viewer" hidden><div class="vtop"><span id="vcap"></span><button data-act="vclose">Đóng ✕</button></div><div class="vz" id="vz"><img id="vimg" alt="Ảnh phóng to"></div><div class="vbar"><button data-act="vprev" aria-label="Ảnh trước">‹</button><button data-act="vnext" aria-label="Ảnh sau">›</button><button data-act="vzout" aria-label="Thu nhỏ">−</button><button data-act="vzin" aria-label="Phóng to">+</button><button data-act="vfit">Vừa khung</button><button data-act="vcover">Đặt đại diện</button><button class="r" data-act="vdel">Xóa ảnh</button></div></div><div id="toast" hidden></div>
+<script src="./store.js"></script>
+<script>
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIDE={L:'Trái',R:'Phải'}, FLT=[['all','Tất cả'],['img','Có ảnh'],['noimg','Chưa có ảnh'],['multi','Nhiều vị trí']];
+const locText=l=>`${SIDE[l.side]} · Dãy ${pad(l.rack)} · Tầng ${l.level} · Khoang ${l.bay}`;
+const fmt=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:3});
+const S={tab:'search',q:'',flt:'all',side:'L',rack:1,hl:null,cur:null,vi:0,vz:1}; let reqId=0, toastT;
+const store=Kho.createStore(Kho.idbPersistence());
+const api=(path,opt={})=>store.api(path,opt);
+const send=(m,p,b)=>api(p,{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+const thumb=p=>p.image_url?`<img src="${p.image_url}" alt="" loading="lazy">`:'Chưa có ảnh';
+const nlocTag=p=>`<i class="${p.nloc>1?'am':p.nloc?'gr':'gy'}">${p.nloc?p.nloc+' vị trí':'Chưa gán vị trí'}</i>`;
+const rowHtml=p=>`<button class="row" data-code="${esc(p.code)}"><div class="th">${thumb(p)}</div><div class="rb"><b>${esc(p.code)}</b><span>${esc(p.name||'Chưa có tên hàng')}</span><span class="tags"><i>${fmt(p.quantity)} ${esc(p.unit)}</i>${nlocTag(p)}${p.nimg>1?`<i class="gy">${p.nimg} ảnh</i>`:''}</span>${p.first?`<span>${locText(p.first)}</span>`:''}</div></button>`;
+const cardHtml=p=>`<button class="card" data-code="${esc(p.code)}"><div class="th">${thumb(p)}</div><b>${esc(p.code)}</b><span>${fmt(p.quantity)} ${esc(p.unit)} · ${p.nloc?p.nloc+' vị trí':'chưa gán'}${p.nimg>1?' · '+p.nimg+' ảnh':''}</span></button>`;
+
+function setTab(t){S.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#searchbar').hidden=(t==='map'||t==='sync');render()}
+function render(){const d=store.status().dirty;$('#dirtyBadge').textContent=d?`(${d})`:'';return S.tab==='map'?renderMap():S.tab==='sync'?renderSync():renderList()}
+async function renderList(){
+ const lib=S.tab==='lib', my=++reqId; let d;
+ try{d=await api(`/api/products?q=${encodeURIComponent(S.q)}&flt=${lib?S.flt:'all'}`)}catch(e){return toast(e.message)}
+ if(my!==reqId||S.tab==='map'||S.tab==='sync')return;
+ const chips=lib?`<div class="chips">${FLT.map(([k,l])=>`<button class="chip ${S.flt===k?'on':''}" data-flt="${k}">${l} · ${d.counts[k]}</button>`).join('')}</div>`:'';
+ const items=d.items.map(lib?cardHtml:rowHtml).join('')||(d.counts.all?'<p class="muted">Không có mã hàng phù hợp.</p>':'<div class="card2"><b>Chưa có dữ liệu trên điện thoại</b><div class="muted">Vào tab Đồng bộ để nhận dữ liệu từ máy tính (file .zip).</div><button class="btn" data-tab="sync">Đi tới Đồng bộ</button></div>');
+ $('#main').innerHTML=`${chips}<div class="${lib?'grid':'list'}">${items}</div>${d.more?'<p class="muted">Chỉ hiện 60 mã đầu — hãy gõ tìm kiếm để thu hẹp.</p>':''}`;
+}
+
+const fmtT=t=>t?t.replace('T',' '):'chưa có';
+function renderSync(){
+ const st=store.status();
+ $('#main').innerHTML=`<div class="card2"><b>Dữ liệu trên điện thoại</b><div class="muted">${st.products} mã hàng · ${st.locations} vị trí · ${st.images} ảnh</div>
+  ${st.dirty?`<div class="warn">Có <b>${st.dirty} mã</b> đã sửa trên điện thoại chưa gửi sang máy tính.</div>`:'<div class="muted">Không có thay đổi nào chưa gửi.</div>'}
+  <div class="muted">Nhận từ máy tính lần cuối: ${fmtT(st.lastImport)}<br>Gửi sang máy tính lần cuối: ${fmtT(st.lastExport)}<br>Đánh dấu đã đồng bộ: ${fmtT(st.lastSynced)}</div></div>
+ <div class="card2"><b>1. Nhận dữ liệu từ máy tính</b><div class="muted">Trên máy tính bấm “Xuất gói cho điện thoại”, gửi file .zip sang điện thoại (Zalo, USB…), rồi chọn file ở đây.</div>
+  <label class="opt"><input type="radio" name="imode" value="replace" checked><span>Thay toàn bộ dữ liệu trên điện thoại<br><span class="muted">Dùng lần đầu hoặc khi dữ liệu máy tính là mới nhất.</span></span></label>
+  <label class="opt"><input type="radio" name="imode" value="merge"><span>Cập nhật và thêm mới<br><span class="muted">Giữ các mã chỉ có trên điện thoại, không xóa vị trí.</span></span></label>
+  <label class="btn">Chọn file .zip / .csv<input id="impfile" type="file" accept=".zip,.csv,application/zip,text/csv" hidden></label></div>
+ <div class="card2"><b>2. Gửi thay đổi sang máy tính</b><div class="muted">Gửi file .zip về máy tính, bấm “Nhập Excel/CSV” và chọn file này, chọn “Đồng bộ vị trí”. Chỉ các mã đã sửa mới bị ảnh hưởng.</div>
+  <button class="btn" data-act="sendDelta" ${st.dirty?'':'disabled'}>Gửi phần đã thay đổi (${st.dirty} mã)</button>
+  <button class="btn g" data-act="sendFull" ${st.products?'':'disabled'}>Gửi toàn bộ dữ liệu</button>
+  <div class="muted">Sau khi máy tính đã nhập xong, bấm nút dưới để điện thoại biết các thay đổi đã được đồng bộ.</div>
+  <button class="btn g" data-act="markSynced" ${st.dirty?'':'disabled'}>Đánh dấu đã đồng bộ</button></div>
+ <div class="card2"><div class="muted">Dữ liệu lưu ngay trên điện thoại, dùng được khi không có mạng. Xóa dữ liệu trình duyệt hoặc gỡ ứng dụng sẽ mất dữ liệu chưa gửi, nên hãy gửi thay đổi thường xuyên.</div></div>`;
+}
+async function doImport(f){
+ const mode=(document.querySelector('input[name=imode]:checked')||{}).value||'replace', st=store.status();
+ const msg=st.dirty?`Còn ${st.dirty} mã đã sửa trên điện thoại chưa gửi sang máy tính. ${mode==='replace'?'Thay toàn bộ sẽ MẤT các thay đổi này.':'Các mã trùng sẽ bị ghi đè bằng dữ liệu trong file.'}\n\nVẫn tiếp tục?`:(mode==='replace'&&st.products?'Thay toàn bộ dữ liệu hiện có trên điện thoại bằng dữ liệu trong file?':'');
+ if(msg&&!confirm(msg))return;
+ toast('Đang nhập…');
+ const r=await store.importFile(f.name,await f.arrayBuffer(),mode);
+ render();
+ alert(`Đã nhập xong.\nMã mới: ${r.products_added}\nMã được cập nhật: ${r.products_changed}\nVị trí mới: ${r.loc_added}\nẢnh thêm: ${r.images_added}`
+  +(r.errors.length?`\n\nDòng lỗi bị bỏ qua: ${r.errors.length}\n`+r.errors.slice(0,5).map(x=>`Dòng ${x[0]}: ${x[1]}`).join('\n'):'')+(r.warnings.length?`\nCảnh báo: ${r.warnings.length} (ví dụ thiếu file ảnh)`:''));
+}
+function saveFile(r){const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Đã lưu file '+r.name)}
+async function sendPackage(kind){
+ const r=await store.exportPackage(kind), file=new File([r.blob],r.name,{type:'application/zip'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Dữ liệu kho'})}catch(e){if(e.name!=='AbortError')saveFile(r)}}else saveFile(r);
+ render();
+}
+async function renderMap(){
+ const my=++reqId; let d;
+ try{d=await api(`/api/rack?side=${S.side}&rack=${S.rack}`)}catch(e){return toast(e.message)}
+ if(my!==reqId||S.tab!=='map')return;
+ const opts=Array.from({length:40},(_,i)=>`<option value="${i+1}" ${i+1===S.rack?'selected':''}>Dãy ${pad(i+1)}</option>`).join('');
+ const chips=d.racks.map(r=>`<button class="chip ${r.side===S.side&&r.rack===S.rack?'on':''}" data-rack="${r.side}${r.rack}">${SIDE[r.side]} ${pad(r.rack)} · ${r.n}</button>`).join('');
+ let grid='';
+ for(let lv=4;lv>=1;lv--){grid+=`<div class="lv">T${lv}</div>`;
+  for(let b=1;b<=7;b++){const cs=d.cells[`${lv}-${b}`]||[], n=cs.length, fs=n<=1?13:n==2?12:n<=4?11:n<=8?10:9, hl=S.hl&&cs.includes(S.hl);
+   grid+=`<div class="cell ${n?'f':''} ${hl?'s':''}" style="--fs:${fs}px">${n?cs.map(c=>`<b data-code="${esc(c)}">${esc(c)}</b>`).join(''):`<em>${b}</em>`}</div>`}}
+ $('#main').innerHTML=`<div class="ctl"><button class="btn ${S.side==='L'?'':'g'}" data-side="L">Trái</button><button class="btn ${S.side==='R'?'':'g'}" data-side="R">Phải</button>
+  <button class="btn g" data-step="-1" aria-label="Dãy trước">‹</button><select id="rk">${opts}</select><button class="btn g" data-step="1" aria-label="Dãy sau">›</button></div>
+  <div class="chips">${chips||'<span class="muted">Kho chưa có hàng.</span>'}</div>
+  <div class="gw"><div class="rack">${grid}</div></div><p class="muted">Vuốt ngang để xem đủ 7 khoang. Chạm vào mã hàng để mở chi tiết.</p>`;
+}
+const locForm=(l)=>{const o=(n,v)=>Array.from({length:n},(_,i)=>`<option ${i+1===v?'selected':''}>${i+1}</option>`).join('');
+ return `<div class="form"><div class="f4"><div><label>Bên</label><select id="l-side"><option value="L" ${l.side!=='R'?'selected':''}>Trái</option><option value="R" ${l.side==='R'?'selected':''}>Phải</option></select></div>
+ <div><label>Dãy (1–40)</label><select id="l-rack">${o(40,l.rack)}</select></div><div><label>Tầng (1–4)</label><select id="l-level">${o(4,l.level)}</select></div><div><label>Khoang (1–7)</label><select id="l-bay">${o(7,l.bay)}</select></div></div>
+ <button class="btn" data-act="saveloc" data-id="${l.id||''}">Lưu vị trí</button></div>`};
+function drawSheet(p,mode,locId){
+ const loc=p.locations.find(l=>String(l.id)===String(locId))||{side:'L',rack:1,level:1,bay:1};
+ $('#sheet').innerHTML=`<div class="bar"><button data-act="close">‹ Quay lại</button></div>
+ <div class="hero">${(p.images||[]).length?`<div class="strip" id="strip">${p.images.map((im,i)=>`<div><img src="${im.url}" alt="" data-act="zoom" data-i="${i}"></div>`).join('')}</div>${p.images.length>1?`<div class="cnt" id="cnt">1/${p.images.length}</div>`:''}`:'<div class="none">Chưa có ảnh</div>'}</div>
+ ${(p.images||[]).length?`<div class="muted" style="padding:6px 14px 0">${p.images.length>1?'Vuốt ngang để xem các ảnh khác · ':''}Chạm vào ảnh để phóng to</div>`:''}
+ <div class="pad"><h2>${esc(p.code)}</h2><div class="muted">${esc(p.name||'Chưa có tên hàng')}</div>
+ <div class="stat"><div>Tổng tồn<b>${fmt(p.quantity)} ${esc(p.unit)}</b></div><div>Số vị trí<b>${p.locations.length}</b></div></div>
+ ${p.note?`<p class="muted">${esc(p.note)}</p>`:''}
+ <div class="btns"><label class="btn">Chụp / thêm ảnh<input id="file" type="file" accept="image/*" multiple hidden></label><button class="btn g" data-act="edit">Sửa thông tin</button></div>
+ ${mode==='edit'?`<div class="form"><label>Tên hàng</label><input id="f-name" value="${esc(p.name)}"><label>Tổng số lượng</label><input id="f-qty" inputmode="decimal" value="${esc(p.quantity)}">
+  <label>Đơn vị</label><input id="f-unit" value="${esc(p.unit)}"><label>Ghi chú</label><input id="f-note" value="${esc(p.note)}"><button class="btn" data-act="saveinfo">Lưu thông tin</button></div>`:''}
+ <h3>Vị trí</h3>${p.locations.map(l=>`<div class="loc"><span>${locText(l)}</span><span><button data-act="seeloc" data-id="${l.id}">Sơ đồ</button><button data-act="moveloc" data-id="${l.id}">Chuyển</button><button data-act="delloc" data-id="${l.id}">Xóa</button></span></div>${mode==='move'&&String(l.id)===String(locId)?locForm(l):''}`).join('')||'<p class="muted">Chưa gán vị trí.</p>'}
+ <button class="btn g" data-act="addloc">+ Thêm vị trí</button>${mode==='add'?locForm({}):''}</div>`;
+}
+async function openDetail(code){let p;try{p=await api('/api/product/'+encodeURIComponent(code))}catch(e){return toast(e.message)}
+ S.cur=p;drawSheet(p);$('#sheet').hidden=false;$('#sheet').scrollTop=0;document.body.classList.add('lock')}
+const refreshCur=p=>{S.cur=p;drawSheet(p)};
+function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');render()}
+async function guard(fn){try{await fn()}catch(e){toast(e.message)}}
+async function resize(file){ // thu nhỏ ảnh chụp từ điện thoại trước khi gửi (nhanh và nhẹ)
+ try{const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(b)return{blob:b,ext:'jpg'}}catch(e){}
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase();return{blob:file,ext};}
+async function upload(file){await guard(async()=>{toast('Đang tải ảnh lên…');const {blob,ext}=await resize(file);
+ const p=await api(`/api/image/${encodeURIComponent(S.cur.code)}?ext=${ext}`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob});refreshCur(p);toast('Đã lưu ảnh')})}
+const val=id=>$(id).value;
+function applyZoom(){const vz=$('#vz'),v=$('#vimg');v.style.width=vz.clientWidth*S.vz+'px';v.style.height=vz.clientHeight*S.vz+'px'}
+function drawViewer(){const p=S.cur,im=p.images[S.vi];if(!im){$('#viewer').hidden=true;return}
+ $('#vimg').src=im.url;$('#vcap').textContent=`${p.code} · ảnh ${S.vi+1}/${p.images.length}${S.vi===0?' (đại diện)':''}`;applyZoom()}
+function openViewer(i){S.vi=i;S.vz=1;$('#viewer').hidden=false;drawViewer()}
+function stepViewer(d){const n=S.cur.images.length;S.vi=(S.vi+d+n)%n;S.vz=1;drawViewer()}
+window.addEventListener('resize',()=>{if(!$('#viewer').hidden)applyZoom()});
+document.addEventListener('change',e=>{if(e.target.id==='rk'){S.rack=+e.target.value;renderMap()}
+ if(e.target.id==='impfile'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';guard(()=>doImport(f))}
+ if(e.target.id==='file'&&e.target.files.length){const fs=[...e.target.files];e.target.value='';(async()=>{for(const f of fs)await upload(f)})()}});
+document.addEventListener('scroll',e=>{if(e.target.id==='strip'){const c=$('#cnt');if(c)c.textContent=(Math.round(e.target.scrollLeft/e.target.clientWidth)+1)+'/'+S.cur.images.length}},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-code],[data-tab],[data-flt],[data-rack],[data-side],[data-step]');if(!el)return;const d=el.dataset;
+ if(d.tab)return setTab(d.tab);if(d.flt){S.flt=d.flt;return renderList()}
+ if(d.side){S.side=d.side;return renderMap()}if(d.step){S.rack=(S.rack-1+ +d.step+40)%40+1;return renderMap()}
+ if(d.rack){S.side=d.rack[0];S.rack=+d.rack.slice(1);return renderMap()}
+ if(d.code&&!d.act){S.hl=d.code;return openDetail(d.code)}
+ const p=S.cur;guard(async()=>{switch(d.act){
+  case'sendDelta':return sendPackage('delta');case'sendFull':return sendPackage('full');
+  case'markSynced':if(confirm('Máy tính đã nhập xong các thay đổi này chưa? Bấm OK để đánh dấu đã đồng bộ.')){await store.markSynced();render()}return;
+  case'close':return closeSheet();
+  case'zoom':return openViewer(+d.i||0);
+  case'vclose':$('#viewer').hidden=true;return;case'vprev':return stepViewer(-1);case'vnext':return stepViewer(1);
+  case'vzin':S.vz=Math.min(6,S.vz*1.5);return applyZoom();case'vzout':S.vz=Math.max(1,S.vz/1.5);return applyZoom();case'vfit':S.vz=1;return applyZoom();
+  case'vcover':{const im=p.images[S.vi];if(S.vi===0)return toast('Đây đã là ảnh đại diện');refreshCur(await api(`/api/image/${encodeURIComponent(p.code)}/cover?id=${im.id}`,{method:'POST'}));S.vi=0;drawViewer();return toast('Đã đặt làm ảnh đại diện')}
+  case'vdel':{const im=p.images[S.vi];if(!confirm('Xóa ảnh này? File ảnh cũng bị xóa.'))return;refreshCur(await api(`/api/image/${encodeURIComponent(p.code)}?id=${im.id}`,{method:'DELETE'}));S.vi=Math.min(S.vi,S.cur.images.length-1);drawViewer();return toast('Đã xóa ảnh')}
+  case'edit':return drawSheet(p,'edit');case'addloc':return drawSheet(p,'add');case'moveloc':return drawSheet(p,'move',d.id);
+  case'saveinfo':refreshCur(await send('POST','/api/product/'+encodeURIComponent(p.code),{name:val('#f-name'),quantity:val('#f-qty'),unit:val('#f-unit'),note:val('#f-note')}));return toast('Đã lưu');
+  case'saveloc':{const b={side:val('#l-side'),rack:val('#l-rack'),level:val('#l-level'),bay:val('#l-bay')};
+   refreshCur(d.id?await send('POST','/api/location/'+d.id,b):await send('POST','/api/location',{code:p.code,...b}));return toast('Đã lưu vị trí')}
+  case'delloc':if(confirm('Xóa vị trí này? Các vị trí khác của mã vẫn giữ nguyên.'))refreshCur(await send('DELETE','/api/location/'+d.id));return;
+  case'seeloc':{const l=p.locations.find(x=>String(x.id)===d.id);S.side=l.side;S.rack=l.rack;S.hl=p.code;$('#sheet').hidden=true;document.body.classList.remove('lock');return setTab('map')}
+ }})});
+$('#vimg').addEventListener('dblclick',()=>{S.vz=S.vz>1?1:2.5;applyZoom()});
+let qT;$('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value.trim();S.hl=S.q||null;renderList()},300)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#sheet').hidden)render()});
+store.init().then(()=>{render();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()})
+ .catch(e=>{$('#main').innerHTML='<p class="muted">Không mở được kho dữ liệu của trình duyệt: '+esc(e.message)+'</p>'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
